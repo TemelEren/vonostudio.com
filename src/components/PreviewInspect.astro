@@ -14,6 +14,7 @@
 import { useTranslations } from '../i18n/ui';
 import type { Locale } from '../i18n/locale';
 import trSeed from '../../seed/content/strings.tr.json';
+import { scriptJson } from '../seo/schema';
 
 interface Props {
   locale: Locale;
@@ -30,7 +31,7 @@ for (const key of Object.keys(trSeed) as (keyof typeof trSeed)[]) strings[key] =
 
 <!-- is:inline is deliberate: this is data, not code. Without it Astro
      would try to process the tag and warn about it every build. -->
-<script is:inline type="application/json" id="vono-strings" set:html={JSON.stringify(strings)} />
+<script is:inline type="application/json" id="vono-strings" set:html={scriptJson(strings)} />
 
 <script>
   /* The panel and the site are different origins, so this is a postMessage

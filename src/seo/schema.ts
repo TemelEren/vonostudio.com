@@ -62,9 +62,25 @@ export function breadcrumbSchema(site: URL, items: [string, string][]) {
   };
 }
 
-/** Wraps the nodes a page contributes into a single @graph document. */
+/**
+ * JSON for an inline <script> element (S-06, 2026-10-29). The result is written with set:html, so a
+ * value typed in the panel — a project or site name ending in `</script><script>…` — closed the element
+ * and ran on vonostudio.com, which is the SAME SITE as the panel (erp.vonostudio.com). `<`, `>` and `&`
+ * become \u003c / \u003e / \u0026 and the two JavaScript line separators become \u2028 / \u2029: still the
+ * same JSON for every parser, never markup.
+ */
+export function scriptJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+/** Wraps the nodes a page contributes into a single @graph document (safe to inline — scriptJson). */
 export function graph(site: URL, locale: Locale, nodes: unknown[] = []) {
-  return JSON.stringify({
+  return scriptJson({
     '@context': 'https://schema.org',
     '@graph': [organizationSchema(site, locale), websiteSchema(site, locale), ...nodes],
   });
