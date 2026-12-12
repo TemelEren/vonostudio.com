@@ -20,7 +20,8 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import PreviewInspect from '../components/PreviewInspect.astro';
-import { loadSettings, loadTheme, themeCss } from '../db';
+import TrackingTags from '../components/TrackingTags.astro';
+import { loadSettings, loadTheme, themeCss, loadTracking, activeTrackers } from '../db';
 import { withBase, useTranslations, type Locale } from '../i18n/ui';
 import { graph } from '../seo/schema';
 import { isProductionSite } from '../seo/site';
@@ -46,6 +47,10 @@ const settings = loadSettings();
 /* The editable look. A database with no theme row resolves to the design the
    site shipped with, so this is safe on every existing install. */
 const theme = loadTheme();
+/* Analytics and tracking IDs (ERP §5.496). No row: nothing is written and the
+   cookie notice is the map-only one, exactly as before. */
+const tracking = loadTracking();
+const trackers = activeTrackers(tracking);
 const {
   locale,
   title,
@@ -120,6 +125,9 @@ const keywords = (() => {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {/* Tags wait for consent - see TrackingTags.astro. Early in <head>, where the
+        providers ask for them; they do nothing until CookieConsent starts them. */}
+    <TrackingTags tracking={tracking} preview={preview} />
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
     {/* `lang` on <html> is what search engines use; this duplicate is for the
@@ -191,7 +199,7 @@ const keywords = (() => {
     <Footer locale={locale} />
     {/* The cookie notice (§5.226). After the footer so it is last in reading
         order - the page comes first, the question about it second. */}
-    <CookieConsent locale={locale} />
+    <CookieConsent locale={locale} trackers={trackers} />
 
     {
       /* Lets the editing panel point at a sentence in this page. Preview

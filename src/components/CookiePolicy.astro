@@ -12,13 +12,17 @@
    against the KVKK cookie guideline; have it reviewed before relying on it. */
 import { useTranslations, type Locale } from '../i18n/ui';
 import LegalProse from './LegalProse.astro';
-import { COOKIES, CATEGORY_LABEL } from '../consent/cookies';
+import { cookiesFor, CATEGORY_LABEL } from '../consent/cookies';
+import { loadTracking, activeTrackers } from '../db';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+/* ERP §5.496: an analytics/advertising row is listed only while its tag is
+   configured - the table says what the site can set today. */
+const rows = cookiesFor(activeTrackers(loadTracking()).map((x) => x.key));
 const metin = (key: Parameters<typeof t>[0], tr: string, en: string) => {
   const ham = t(key);
   return ham === key ? (locale === 'tr' ? tr : en) : ham;
@@ -27,8 +31,8 @@ const metin = (key: Parameters<typeof t>[0], tr: string, en: string) => {
 const title = metin('cookie.policy.title', 'Çerez Politikası', 'Cookie Policy');
 const body = metin(
   'cookie.policy.body',
-  'Bu sayfa, vonostudio.com sitesinde hangi çerezlerin ve benzeri teknolojilerin kullanıldığını açıklar. Veri sorumlusu VONO MİMARLIK TASARIM İNŞAAT’tır.\n\nÇerez nedir?\nÇerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük dosyalardır. Benzer şekilde yerel depolama da tarayıcınızda küçük bilgiler saklar.\n\nHangi çerezleri kullanıyoruz?\nSitemizde reklam, pazarlama ya da ziyaretçi takibi (analiz) çerezi kullanılmaz. Yalnızca sitenin çalışması için zorunlu olan kayıtlar ve sizin izninize bağlı olarak İletişim bölümündeki Google Haritalar kullanılır. Ayrıntılar aşağıdaki tablodadır.\n\nİzin ve tercihlerinizi değiştirme:\nHarita, siz izin verene kadar yüklenmez. Tercihinizi istediğiniz zaman sayfanın altındaki “Çerez tercihleri” bağlantısından değiştirebilir, izninizi geri alabilirsiniz. Daha önce yerleştirilmiş Google çerezlerini tarayıcınızın ayarlarından silebilirsiniz.\n\nÜçüncü taraflar:\nGoogle’ın çerezleri Google’ın kendi politikasına tabidir: https://policies.google.com/technologies/cookies\n\nBize ulaşın:\nKişisel verilerinizle ilgili sorularınız ve 6698 sayılı Kanun’un 11. maddesindeki haklarınız için info@vonostudio.com adresine yazabilirsiniz.',
-  'This page explains which cookies and similar technologies are used on vonostudio.com. The data controller is VONO MİMARLIK TASARIM İNŞAAT.\n\nWhat is a cookie?\nCookies are small files a website stores in your browser. Local storage similarly keeps small pieces of information in your browser.\n\nWhich cookies do we use?\nThis site uses no advertising, marketing or visitor tracking (analytics) cookies. Only records strictly necessary for the site to work are used, and - with your permission - Google Maps in the contact section. The table below lists them.\n\nConsent and changing your choice:\nThe map does not load until you allow it. You can change your choice or withdraw your consent at any time from the “Cookie preferences” link at the bottom of the page. Google cookies already placed can be deleted in your browser settings.\n\nThird parties:\nGoogle’s cookies are governed by Google’s own policy: https://policies.google.com/technologies/cookies\n\nContact us:\nFor questions about your personal data and your rights under Article 11 of Law No. 6698, write to info@vonostudio.com.',
+  'Bu sayfa, vonostudio.com sitesinde hangi çerezlerin ve benzeri teknolojilerin kullanıldığını açıklar. Veri sorumlusu VONO MİMARLIK TASARIM İNŞAAT’tır.\n\nÇerez nedir?\nÇerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük dosyalardır. Benzer şekilde yerel depolama da tarayıcınızda küçük bilgiler saklar.\n\nHangi çerezleri kullanıyoruz?\nSitenin çalışması için zorunlu olan kayıtlar dışındaki her çerez — İletişim bölümündeki Google Haritalar ve, kullanılıyorsa, ziyaret istatistiği ya da reklam ölçümü araçları — yalnızca izin verirseniz yüklenir. Bugün kullanılanların hepsi aşağıdaki tabloda yazar.\n\nİzin ve tercihlerinizi değiştirme:\nİzninize bağlı hiçbir şey siz izin verene kadar yüklenmez. Tercihinizi istediğiniz zaman sayfanın altındaki “Çerez tercihleri” bağlantısından değiştirebilir, izninizi geri alabilirsiniz. Daha önce yerleştirilmiş üçüncü taraf çerezlerini tarayıcınızın ayarlarından silebilirsiniz.\n\nÜçüncü taraflar:\nÜçüncü tarafların çerezleri kendi politikalarına tabidir; her birinin bağlantısı tablodaki kendi satırındadır.\n\nBize ulaşın:\nKişisel verilerinizle ilgili sorularınız ve 6698 sayılı Kanun’un 11. maddesindeki haklarınız için info@vonostudio.com adresine yazabilirsiniz.',
+  'This page explains which cookies and similar technologies are used on vonostudio.com. The data controller is VONO MİMARLIK TASARIM İNŞAAT.\n\nWhat is a cookie?\nCookies are small files a website stores in your browser. Local storage similarly keeps small pieces of information in your browser.\n\nWhich cookies do we use?\nApart from records strictly necessary for the site to work, every cookie - Google Maps in the contact section and, where used, visit statistics or advertising measurement tools - loads only if you allow it. Everything in use today is listed in the table below.\n\nConsent and changing your choice:\nNothing that depends on your consent loads until you give it. You can change your choice or withdraw your consent at any time from the “Cookie preferences” link at the bottom of the page. Third-party cookies already placed can be deleted in your browser settings.\n\nThird parties:\nThird parties’ cookies are governed by their own policies; each one is linked in its own row of the table.\n\nContact us:\nFor questions about your personal data and your rights under Article 11 of Law No. 6698, write to info@vonostudio.com.',
 );
 
 const H = locale === 'tr'
@@ -57,7 +61,7 @@ const updated = locale === 'tr' ? 'Sitede kullanılan çerezler' : 'Cookies used
           </tr>
         </thead>
         <tbody>
-          {COOKIES.map((c) => (
+          {rows.map((c) => (
             <tr>
               <td class="ad">{c.name}</td>
               <td>{c.provider}</td>

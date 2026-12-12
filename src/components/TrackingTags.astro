@@ -1,0 +1,111 @@
+---
+/* ================================================================
+   ANALYTICS AND TRACKING TAGS (ERP §5.496) - written into <head> on every page.
+
+   The IDs come from the optional `analytics` content row (db/tracking.ts); an
+   empty field writes nothing. The code around each ID is the provider's own
+   published snippet.
+
+   WARNING: NOTHING HERE RUNS BEFORE CONSENT. Every tag is written as
+   <script type="text/plain">: a browser neither runs nor downloads a script of
+   an unknown type, even with a src. The consent script (CookieConsent.astro)
+   turns a tag into a real script only when the visitor allowed its category -
+   "statistics" for GA4 and GTM, "advertising measurement" for Meta, Pinterest
+   and LinkedIn. Silence is not consent: a visitor who never answers sends
+   nothing to any of them. The tags are in the HTML anyway, so the page source
+   shows exactly what the site can load.
+
+   WARNING: NO <noscript> FALLBACKS. GTM's iframe and the pixels' 1x1 images
+   would load without JavaScript - and without the consent JavaScript is needed
+   to give. Without JavaScript nothing consent-based loads, as for the map.
+
+   WARNING: A PREVIEW NEVER MEASURES. The draft preview writes the same tags (so
+   the editor can check them in the source) but marks them data-onizleme, and
+   the consent script skips those: the editor's own looks at an unpublished page
+   must not land in the statistics.
+
+   The site-verification meta tag is not a tracker (no script, no cookie) and is
+   written without asking.
+   ================================================================ */
+import type { Tracking } from '../db';
+import { activeTrackers } from '../db';
+
+interface Props {
+  tracking: Tracking;
+  preview: boolean;
+}
+const { tracking, preview } = Astro.props;
+const trackers = activeTrackers(tracking);
+const ga4 = trackers.find((t) => t.key === 'ga4');
+const gtm = trackers.find((t) => t.key === 'gtm');
+const meta = trackers.find((t) => t.key === 'meta');
+const pinterest = trackers.find((t) => t.key === 'pinterest');
+const linkedin = trackers.find((t) => t.key === 'linkedin');
+
+/* The IDs are checked against their documented shape before they get here
+   (resolveTracking) - only letters, digits and a dash can reach these strings. */
+const ga4Code = ga4
+  ? `window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${ga4.id}');`
+  : '';
+const gtmCode = gtm
+  ? `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${gtm.id}');`
+  : '';
+const metaCode = meta
+  ? `!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${meta.id}');
+fbq('track', 'PageView');`
+  : '';
+const pinterestCode = pinterest
+  ? `!function(e){if(!window.pintrk){window.pintrk = function () {
+window.pintrk.queue.push(Array.prototype.slice.call(arguments))};var
+  n=window.pintrk;n.queue=[],n.version="3.0";var
+  t=document.createElement("script");t.async=!0,t.src=e;var
+  r=document.getElementsByTagName("script")[0];
+  r.parentNode.insertBefore(t,r)}}("https://s.pinimg.com/ct/core.js");
+pintrk('load', '${pinterest.id}');
+pintrk('page');`
+  : '';
+const linkedinCode = linkedin
+  ? `_linkedin_partner_id = "${linkedin.id}";
+window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+(function(l) {
+if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
+window.lintrk.q=[]}
+var s = document.getElementsByTagName("script")[0];
+var b = document.createElement("script");
+b.type = "text/javascript";b.async = true;
+b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+s.parentNode.insertBefore(b, s);})(window.lintrk);`
+  : '';
+/* `undefined` drops the attribute; an empty string would print data-onizleme="". */
+const onizleme = preview ? '' : undefined;
+---
+
+{tracking.googleSiteVerification && <meta name="google-site-verification" content={tracking.googleSiteVerification} />}
+{
+  ga4 && (
+    <>
+      <script is:inline type="text/plain" data-izleme="analytics" data-izleyici="ga4" data-onizleme={onizleme} async src={`https://www.googletagmanager.com/gtag/js?id=${ga4.id}`}></script>
+      <script is:inline type="text/plain" data-izleme="analytics" data-izleyici="ga4" data-onizleme={onizleme} set:html={ga4Code} />
+    </>
+  )
+}
+{gtm && <script is:inline type="text/plain" data-izleme="analytics" data-izleyici="gtm" data-onizleme={onizleme} set:html={gtmCode} />}
+{meta && <script is:inline type="text/plain" data-izleme="marketing" data-izleyici="meta" data-onizleme={onizleme} set:html={metaCode} />}
+{pinterest && <script is:inline type="text/plain" data-izleme="marketing" data-izleyici="pinterest" data-onizleme={onizleme} set:html={pinterestCode} />}
+{linkedin && <script is:inline type="text/plain" data-izleme="marketing" data-izleyici="linkedin" data-onizleme={onizleme} set:html={linkedinCode} />}

@@ -18,6 +18,8 @@ import { resolveCategories, type ProjectCategory } from './projectCategories';
 import { resolveSectionOrder, type SectionKey } from './sectionOrder';
 export * from './projectPageOrder';
 import { resolveProjectPageOrder, type ProjectBlock } from './projectPageOrder';
+export * from './tracking';
+import { resolveTracking, type Tracking } from './tracking';
 export * from './theme';
 
 /** Path to the content database. Overridable so staging/live can differ. */
@@ -177,6 +179,10 @@ export const loadStringsOff = (): Set<string> =>
 /* Optional as well: no row means no Instagram strip under the map (db/instagram.ts). */
 export const loadInstagram = (): InstagramPost[] =>
   resolveInstagram(optionalDocument<unknown>('instagram'));
+
+/* Optional too: no row (or an invalid ID) means no tracking tag at all - the pages
+   come out exactly as they did before the row existed (db/tracking.ts, ERP §5.496). */
+export const loadTracking = (): Tracking => resolveTracking(optionalDocument<unknown>('analytics'));
 
 export const loadSettings = () => document<Settings>('settings');
 export const loadAbout = () => document<About>('about');

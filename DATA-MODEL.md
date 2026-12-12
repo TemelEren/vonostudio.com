@@ -111,6 +111,31 @@ düzenleme arayüzü yeni anahtar uydurmamalı, var olanların değerini değiş
 Arama sonuçlarında görünen yazılar burada: `meta.title` (~60 karakteri
 geçmesin) ve `meta.description` (~155 karakter).
 
+### `analytics` (isteğe bağlı — ERP §5.496)
+
+Analitik ve izleme kimlikleri. Satır yoksa site hiçbir izleme etiketi basmaz ve çerez
+şeridi yalnız haritayı sorar (eski davranış birebir).
+
+```jsonc
+{
+  "ga4MeasurementId": "G-WLLZZRRVVG",     // ^G-[A-Z0-9]+$       (≤ 24)
+  "gtmId": "",                            // ^GTM-[A-Z0-9]+$     (≤ 24)
+  "metaPixelId": "",                      // yalnız rakam         (≤ 20)
+  "pinterestTagId": "",                   // yalnız rakam         (≤ 20)
+  "linkedinPartnerId": "",                // yalnız rakam         (≤ 20)
+  "googleSiteVerification": ""            // ^[A-Za-z0-9_-]+$    (≤ 100)
+}
+```
+
+- Yalnız KİMLİK saklanır, HTML/betik değil. Boş ya da biçime uymayan alan = etiket yok
+  (`src/db/tracking.ts → resolveTracking`); ERP paneli ve sunucusu aynı kuralla kaydı
+  reddeder (ortak vektörler ERP'de `ClientApp/test/sabit/site-tracking-vectors.json`).
+- Etiketler `<head>`e çalışmaz biçimde (`type="text/plain"`) basılır
+  (`components/TrackingTags.astro`); çerez şeridi ziyaretçinin izin verdiği kategoriyi
+  (`analytics` = GA4, Tag Manager · `marketing` = Meta, Pinterest, LinkedIn) başlatır.
+  Önizleme kopyası (`data-onizleme`) hiç başlamaz. Google doğrulama `<meta>`sı izinsiz basılır.
+- Tanımlı her araç çerez politikası tablosuna kendi satırını ekler (`consent/cookies.ts → cookiesFor`).
+
 ## `projects` satırları
 
 ```jsonc

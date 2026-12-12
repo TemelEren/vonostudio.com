@@ -35,14 +35,49 @@
 
    The notice is shown only WITH JavaScript: without it nothing consent-based
    can load, so there is nothing to ask about.
+
+   ---- ANALYTICS AND ADVERTISING TAGS (ERP §5.496, 2026-12-12) ----
+   When the editor configures tags (db/tracking.ts → TrackingTags.astro) the
+   notice asks for two more categories: "statistics" (GA4, GTM) and
+   "advertising measurement" (Meta, Pinterest, LinkedIn). With no tag
+   configured the notice is the one above, word for word and button for button.
+
+   WARNING: ONE CATEGORY, ONE ANSWER. Bundling the map, statistics and
+   advertising into a single "accept" with no way to pick is not a specific
+   consent; "Seçenekler" opens one box per category. The boxes start EMPTY for a
+   visitor who never answered - a ticked box is not a choice the visitor made.
+   Reject and accept stay the same size; the options button is the same size too.
+
+   WARNING: THE TEXT NAMES THE TAGS, SO IT IS BUILT FROM THEM. With tags on, the
+   notice does not use cookie.banner.text ("this site uses no cookies for
+   tracking" - false the moment GA4 is on); it lists the providers the page
+   really carries. A sentence the editor typed could not follow the list.
+
+   WARNING: A NEW TAG IS A NEW QUESTION. The choice remembers which tags were on
+   the list when it was given (`seen`); a tag added later stays off and the
+   notice comes back until the visitor answers for it. The map button in the
+   contact section grants the map only, never the other categories.
+
+   WARNING: WITHDRAWING STOPS THE TAGS. A tag that already ran cannot be
+   unloaded from the page, so taking a category back updates Google's consent
+   state, deletes the tag's cookies on OUR domain and reloads the page - the
+   reloaded page does not start it. Cookies on the provider's own domain cannot
+   be deleted from here; the policy says how.
+
+   Consent Mode: before a Google tag starts, the page tells it which storage the
+   visitor allowed (analytics_storage from "statistics", ad_storage /
+   ad_user_data / ad_personalization from "advertising").
    ================================================================ */
 import { useTranslations, localePath, type Locale } from '../i18n/ui';
 import { POLICY_PATH } from '../consent/cookies';
+import type { ActiveTracker } from '../db';
 
 interface Props {
   locale: Locale;
+  /** The tags this page carries (db/tracking.ts → activeTrackers). Empty: the map-only notice. */
+  trackers?: ActiveTracker[];
 }
-const { locale } = Astro.props;
+const { locale, trackers = [] } = Astro.props;
 const t = useTranslations(locale);
 /* Newer than every existing database: fall back to the shipped wording until
    the editor adds the row (same guard as Contact.astro). */
@@ -58,17 +93,72 @@ const bannerText = metin(
 );
 const policyTitle = metin('cookie.policy.title', 'Çerez Politikası', 'Cookie Policy');
 const policyHref = localePath(locale, POLICY_PATH[locale]);
+
+/* ---- with tags: one row per category, the providers by name ---- */
+const tracking = trackers.length > 0;
+const names = (cat: ActiveTracker['category']) => trackers.filter((x) => x.category === cat).map((x) => x.name);
+const istatistik = names('analytics');
+const reklam = names('marketing');
+const tr = locale === 'tr';
+const kategoriler = [
+  { key: 'external', ad: tr ? 'Harita' : 'Map', ayrinti: tr ? 'İletişim bölümündeki Google Haritalar' : 'Google Maps in the contact section' },
+  ...(istatistik.length ? [{ key: 'analytics', ad: tr ? 'İstatistik' : 'Statistics', ayrinti: istatistik.join(', ') }] : []),
+  ...(reklam.length ? [{ key: 'marketing', ad: tr ? 'Reklam ölçümü' : 'Advertising measurement', ayrinti: reklam.join(', ') }] : []),
+];
+const offered = kategoriler.map((k) => k.key).join(',');
+const liste = (parcalar: string[]) =>
+  parcalar.length < 2 ? parcalar.join('') : parcalar.slice(0, -1).join(', ') + (tr ? ' ve ' : ' and ') + parcalar[parcalar.length - 1];
+const trackingText = tr
+  ? liste([
+      'İletişim bölümündeki harita (Google Haritalar)',
+      ...(istatistik.length ? [`ziyaret istatistikleri (${istatistik.join(', ')})`] : []),
+      ...(reklam.length ? [`reklam ölçümü (${reklam.join(', ')})`] : []),
+    ]) + ' çerez kullanır ve yalnızca izin verirseniz yüklenir. “Seçenekler” ile her birine ayrı karar verebilirsiniz.'
+  : liste([
+      'The map in the contact section (Google Maps)',
+      ...(istatistik.length ? [`visit statistics (${istatistik.join(', ')})`] : []),
+      ...(reklam.length ? [`advertising measurement (${reklam.join(', ')})`] : []),
+    ]) + ' use cookies and load only if you allow them. “Options” lets you decide on each one.';
+const optionsLabel = tr ? 'Seçenekler' : 'Options';
+const saveLabel = tr ? 'Seçimi kaydet' : 'Save choice';
+const necessaryNote = tr
+  ? 'Zorunlu kayıt (seçiminizin kendisi) izin gerektirmez.'
+  : 'The necessary record (your choice itself) needs no consent.';
 ---
 
-<section class="cerez" id="cerez-onay" hidden aria-labelledby="cerez-onay-baslik" data-consent-banner>
+<section class="cerez" id="cerez-onay" hidden aria-labelledby="cerez-onay-baslik" data-consent-banner
+  data-offered={tracking ? offered : undefined} data-trackers={tracking ? trackers.map((x) => x.key).join(',') : undefined}>
   <h2 class="gizli" id="cerez-onay-baslik">{policyTitle}</h2>
   <div class="container ic">
-    <p class="metin">
-      {bannerText}{' '}
-      <a href={policyHref}>{policyTitle}</a>
-    </p>
-    <div class="dugmeler">
+    {
+      tracking ? (
+        <div class="govde">
+          <p class="metin">
+            {trackingText}{' '}
+            <a href={policyHref}>{policyTitle}</a>
+          </p>
+          <fieldset class="secenekler" hidden data-consent-options>
+            <legend class="gizli">{optionsLabel}</legend>
+            {kategoriler.map((k) => (
+              <label class="secenek">
+                <input type="checkbox" data-consent-cat={k.key} />
+                <span><b>{k.ad}</b> · {k.ayrinti}</span>
+              </label>
+            ))}
+            <p class="not">{necessaryNote}</p>
+          </fieldset>
+        </div>
+      ) : (
+        <p class="metin">
+          {bannerText}{' '}
+          <a href={policyHref}>{policyTitle}</a>
+        </p>
+      )
+    }
+    <div class={tracking ? 'dugmeler uclu' : 'dugmeler'}>
       <button type="button" class="dugme" data-consent-reject>{metin('cookie.reject', 'Reddet', 'Reject')}</button>
+      {tracking && <button type="button" class="dugme secim" data-consent-options-toggle>{optionsLabel}</button>}
+      {tracking && <button type="button" class="dugme secim" data-consent-save hidden>{saveLabel}</button>}
       <button type="button" class="dugme" data-consent-accept>{metin('cookie.accept', 'Kabul et', 'Accept')}</button>
     </div>
   </div>
@@ -170,6 +260,65 @@ const policyHref = localePath(locale, POLICY_PATH[locale]);
     outline-offset: 2px;
   }
 
+  .dugme[hidden] {
+    display: none;
+  }
+
+  /* ---- with tags (ERP §5.496): the text, the category boxes under it ---- */
+  .govde {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 62rem;
+  }
+
+  .secenekler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .secenekler[hidden] {
+    display: none;
+  }
+
+  /* The whole label is the target - 44px tall, like the buttons. */
+  .secenek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: 0.82rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .secenek input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .secenek b {
+    font-weight: 600;
+  }
+
+  .secenekler .not {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* Three answers, one width: "SEÇİMİ KAYDET" is the longest label (measured
+     ~135px) - every button gets the room it needs, none is the bigger target. */
+  .uclu .dugme {
+    min-width: 9.5rem;
+  }
+
   @media (max-width: 700px) {
     .ic {
       flex-direction: column;
@@ -179,6 +328,17 @@ const policyHref = localePath(locale, POLICY_PATH[locale]);
     .dugmeler {
       display: grid;
       grid-template-columns: 1fr 1fr;
+    }
+
+    /* Reject and accept side by side on the first row, the options button on
+       its own row under them - never between them. */
+    .uclu .dugme {
+      min-width: 0;
+    }
+
+    .uclu .secim {
+      grid-column: 1 / -1;
+      order: 3;
     }
   }
 
@@ -190,13 +350,28 @@ const policyHref = localePath(locale, POLICY_PATH[locale]);
 </style>
 
 <script>
-  import { CONSENT_KEY, CONSENT_VERSION, CONSENT_MAX_DAYS } from '../consent/cookies';
+  import { CONSENT_KEY, CONSENT_VERSION, CONSENT_MAX_DAYS, TRACKER_COOKIE_PREFIXES } from '../consent/cookies';
+  import type { TrackerKey } from '../db/tracking';
 
-  type Choice = { v: number; external: boolean; at: number };
+  type Category = 'external' | 'analytics' | 'marketing';
+  type Choice = {
+    v: number;
+    external: boolean;
+    /* Absent = never asked (the page offered no such tag when the choice was made). */
+    analytics?: boolean;
+    marketing?: boolean;
+    /* The tags on the list when the choice was made (ERP §5.496). */
+    seen?: string[];
+    at: number;
+  };
 
   const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
+  /* What this page asks about. No data-offered (no tag configured): the map only. */
+  const offered = (banner?.dataset.offered || 'external').split(',').filter(Boolean) as Category[];
+  const trackers = (banner?.dataset.trackers || '').split(',').filter(Boolean);
   let memory: Choice | null = null;
 
+  const optionalBool = (v: unknown) => v === undefined || typeof v === 'boolean';
   const read = (): Choice | null => {
     try {
       const raw = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
@@ -204,6 +379,9 @@ const policyHref = localePath(locale, POLICY_PATH[locale]);
         raw &&
         raw.v === CONSENT_VERSION &&
         typeof raw.external === 'boolean' &&
+        optionalBool(raw.analytics) &&
+        optionalBool(raw.marketing) &&
+        (raw.seen === undefined || Array.isArray(raw.seen)) &&
         typeof raw.at === 'number' &&
         Date.now() - raw.at < CONSENT_MAX_DAYS * 864e5
       )
@@ -212,6 +390,90 @@ const policyHref = localePath(locale, POLICY_PATH[locale]);
       /* storage blocked or unreadable: fall back to this page's answer */
     }
     return memory;
+  };
+
+  /* Answered = a yes or no for every category on offer, given while every tag
+     of this page was on the list. A tag added since asks again. */
+  const answered = (c: Choice | null) =>
+    !!c && offered.every((k) => typeof c[k] === 'boolean') && trackers.every((k) => !!c.seen?.includes(k));
+
+  /* A tag may start only if its category was allowed AND it was named then. */
+  const allowed = (c: Choice | null, cat: string, tracker: string) =>
+    !!c && c[cat as Category] === true && !!c.seen?.includes(tracker);
+
+  /* ---- Google Consent Mode ----
+     gtag reads ARGUMENTS objects from the dataLayer, not arrays - the same
+     one-line function Google's snippet defines. */
+  function gtag(..._args: unknown[]) {
+    const w = window as unknown as { dataLayer?: unknown[] };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push(arguments);
+  }
+  const consentState = (c: Choice | null) => {
+    const ads = c?.marketing === true ? 'granted' : 'denied';
+    return {
+      analytics_storage: c?.analytics === true ? 'granted' : 'denied',
+      ad_storage: ads,
+      ad_user_data: ads,
+      ad_personalization: ads,
+    };
+  };
+  let consentSent = '';
+  const sendConsent = (c: Choice | null) => {
+    const state = JSON.stringify(consentState(c));
+    if (!consentSent) {
+      gtag('consent', 'default', consentState(c));
+      if (c?.marketing !== true) gtag('set', 'ads_data_redaction', true);
+    } else if (state !== consentSent) gtag('consent', 'update', consentState(c));
+    consentSent = state;
+  };
+
+  /* ---- the tags (TrackingTags.astro) ----
+     Each waits as <script type="text/plain" data-izleme="<category>">. Starting
+     one = putting a real script in its place; a browser runs a script inserted
+     that way (and fetches its src). Preview copies (data-onizleme) never start. */
+  const running = new Map<string, string>(); // tracker -> category
+  const categoryOf = new Map<string, string>();
+  for (const tag of document.querySelectorAll<HTMLScriptElement>('script[data-izleme]')) {
+    if (tag.dataset.izleyici) categoryOf.set(tag.dataset.izleyici, tag.dataset.izleme || '');
+  }
+  const start = (c: Choice | null) => {
+    for (const tag of document.querySelectorAll<HTMLScriptElement>('script[type="text/plain"][data-izleme]:not([data-onizleme])')) {
+      const key = tag.dataset.izleyici || '';
+      const cat = tag.dataset.izleme || '';
+      if (!allowed(c, cat, key)) continue;
+      if (key === 'ga4' || key === 'gtm') sendConsent(c);
+      const live = document.createElement('script');
+      for (const a of Array.from(tag.attributes)) {
+        if (a.name !== 'type' && a.name !== 'data-izleme') live.setAttribute(a.name, a.value);
+      }
+      live.text = tag.text;
+      tag.replaceWith(live);
+      running.set(key, cat);
+    }
+    if (consentSent) sendConsent(c);
+  };
+
+  /* First-party cookies of tags the visitor did not (or no longer) allow. Only
+     names a tag of OURS sets (consent/cookies.ts), and only on our own domain. */
+  const expire = (name: string) => {
+    const host = location.hostname;
+    const parts = host.split('.');
+    const domains = ['', host, '.' + host];
+    if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+    for (const d of domains) document.cookie = `${name}=; Max-Age=0; path=/${d ? '; domain=' + d : ''}`;
+  };
+  const clean = (c: Choice | null) => {
+    const keep = new Set<string>();
+    for (const [key, cat] of categoryOf) {
+      if (allowed(c, cat, key)) for (const p of TRACKER_COOKIE_PREFIXES[key as TrackerKey] || []) keep.add(p);
+    }
+    const known = Object.values(TRACKER_COOKIE_PREFIXES).flat();
+    for (const part of document.cookie.split(';')) {
+      const name = part.split('=')[0].trim();
+      const prefix = known.find((p) => name.startsWith(p));
+      if (prefix && !keep.has(prefix)) expire(name);
+    }
   };
 
   /* Everything that waits for the "external" category carries
@@ -231,25 +493,78 @@ const policyHref = localePath(locale, POLICY_PATH[locale]);
         el.classList.remove('yuklendi', 'oynatildi');
       }
     }
-    if (banner) banner.hidden = !!choice;
+    if (categoryOf.size) {
+      start(choice);
+      clean(choice);
+    }
+    if (banner) banner.hidden = answered(choice);
   };
 
-  const write = (external: boolean) => {
-    memory = { v: CONSENT_VERSION, external, at: Date.now() };
+  const write = (next: Omit<Choice, 'v' | 'at'>) => {
+    memory = { ...next, v: CONSENT_VERSION, at: Date.now() };
     try {
       localStorage.setItem(CONSENT_KEY, JSON.stringify(memory));
     } catch {
       /* private mode: the answer lasts for this page */
     }
+    /* A tag that already ran cannot be unloaded: withdrawing reloads the page,
+       and the reloaded page does not start it. */
+    const stopped = [...running].some(([key, cat]) => !allowed(memory, cat, key));
+    if (stopped) {
+      if (consentSent) sendConsent(memory);
+      clean(memory);
+      location.reload();
+      return;
+    }
     apply();
+  };
+
+  /* One answer for every category on offer (the two big buttons). */
+  const all = (yes: boolean) => {
+    const next: Omit<Choice, 'v' | 'at'> = { external: yes, seen: trackers };
+    for (const k of offered) next[k] = yes;
+    return next;
+  };
+
+  const options = banner?.querySelector<HTMLElement>('[data-consent-options]');
+  const toggle = banner?.querySelector<HTMLElement>('[data-consent-options-toggle]');
+  const save = banner?.querySelector<HTMLElement>('[data-consent-save]');
+  const boxes = () => Array.from(banner?.querySelectorAll<HTMLInputElement>('[data-consent-cat]') || []);
+  const showOptions = (open: boolean) => {
+    if (!options || !toggle || !save) return;
+    options.hidden = !open;
+    toggle.hidden = open;
+    save.hidden = !open;
+    if (open) {
+      /* A visitor who never answered sees empty boxes - a ticked box is not their choice. */
+      const c = read();
+      for (const box of boxes()) box.checked = c?.[box.dataset.consentCat as Category] === true;
+      boxes()[0]?.focus();
+    }
   };
 
   document.addEventListener('click', (e) => {
     const target = e.target as Element | null;
-    if (target?.closest('[data-consent-accept]')) write(true);
-    else if (target?.closest('[data-consent-reject]')) write(false);
-    else if (target?.closest('[data-consent-open]') && banner) {
+    const accept = target?.closest('[data-consent-accept]');
+    if (accept) {
+      /* A button INSIDE a consent-bound element (the map's own "load" button)
+         grants that category only; the notice's button answers them all. */
+      const scope = accept.parentElement?.closest<HTMLElement>('[data-consent]')?.dataset.consent as Category | undefined;
+      if (scope && !accept.closest('[data-consent-banner]')) {
+        const c = read();
+        write({ ...(c || { external: false }), [scope]: true, seen: c?.seen ?? [] });
+      } else write(all(true));
+    } else if (target?.closest('[data-consent-reject]')) write(all(false));
+    else if (target?.closest('[data-consent-options-toggle]')) showOptions(true);
+    else if (target?.closest('[data-consent-save]')) {
+      const c = read();
+      const next: Omit<Choice, 'v' | 'at'> = { external: c?.external === true, seen: trackers };
+      for (const box of boxes()) next[box.dataset.consentCat as Category] = box.checked;
+      showOptions(false);
+      write(next);
+    } else if (target?.closest('[data-consent-open]') && banner) {
       e.preventDefault();
+      showOptions(false);
       banner.hidden = false;
       banner.querySelector<HTMLElement>('[data-consent-reject]')?.focus();
     }
