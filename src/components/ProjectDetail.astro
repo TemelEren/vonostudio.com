@@ -94,7 +94,7 @@ const ctaHref = localePath(locale, '/#iletisim');
   type="article"
   schema={projectSchema(Astro.site!, locale, project)}
 >
-  <article class="detail">
+  <article class="detail" data-project-slug={project.slug}>
     <div class="container head">
       {t('project.back') && <a class="back" href={localePath(locale, '/#projeler')}>← {t('project.back')}</a>}
 
