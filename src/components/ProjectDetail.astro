@@ -59,6 +59,24 @@ const edge = (b: ProjectBlock) => ({
    keywords on the English page would describe a different search. */
 const seoKeywords = String(project.seoKeywords?.[locale] ?? '').replace(/\s+/g, ' ').trim();
 
+/* ---- The way to the office from the end of a project (2026-12-13) ----
+   A visitor who read a project to its end has nowhere to go but the back link
+   at the top. One quiet line hands them to the contact section, where the
+   mail, WhatsApp and phone shortcuts already are - no second set of buttons.
+
+   WARNING: NOT THE PREVIOUS/NEXT STRIP. That was removed at the editor's
+   request (§5.191: "gerek yok, boş kalabalık yapmasın") and stays removed;
+   this is a single sentence and a link.
+
+   The words are written here rather than as interface strings, like the
+   dialog's "Kapat" below: a new key is missing from every existing database
+   and from the panel's catalogue (§5.184, §5.186), and making it editable is a
+   panel change of its own. The contact section always exists - the home
+   page's order can move it but never drops it (db/sectionOrder.ts). */
+const ctaQuestion = locale === 'tr' ? 'Benzer bir mekân mı planlıyorsunuz?' : 'Planning a similar space?';
+const ctaLink = locale === 'tr' ? 'Konuşalım' : "Let's talk";
+const ctaHref = localePath(locale, '/#iletisim');
+
 /* WARNING: NO "WATCH WITH SOUND" BADGE ANY MORE (editor, 2026-09-13: "the
    'sesli izle' text on the video should go"). A film on the wall now opens in
    the same dark full-screen field as a picture (§5.227) - with its controls and
@@ -214,6 +232,11 @@ const seoKeywords = String(project.seoKeywords?.[locale] ?? '').replace(/\s+/g, 
         the editor has nothing to say about the word "close" on a control they
         cannot reposition. It still follows the page's language, because a
         screen reader is the only thing that reads it. */}
+    <div class="container cta">
+      <p class="cta-q">{ctaQuestion}</p>
+      <a class="cta-link" href={ctaHref} data-cta="project">{ctaLink} <span aria-hidden="true">→</span></a>
+    </div>
+
     {media.length > 0 && (
       <div class="full" id="full" role="dialog" aria-modal="true" aria-label={title} hidden>
         <img id="full-img" alt={title} decoding="async" />
@@ -542,6 +565,42 @@ const seoKeywords = String(project.seoKeywords?.[locale] ?? '').replace(/\s+/g, 
   /* The last block carries the end of the page, whichever it is. */
   [data-last] {
     padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  /* The closing line: the lead size in the page's ink, and the link in the
+     back link's voice (display face, small capitals, spaced) so the page opens
+     and closes with the same kind of control. No rule above it: drawn on the
+     full-width container it ran edge to edge and read as a second footer
+     (screenshot, 2026-12-13); the last block's own bottom space separates it. */
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 1.5rem;
+    padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .cta-q {
+    font-size: var(--t-lead);
+  }
+
+  .cta-link {
+    font-family: var(--font-display);
+    font-size: var(--t-label);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+    /* 44px to the finger, as on the contact buttons (§5.190). */
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    /* Flex drops the space before the arrow; the gap puts it back. */
+    gap: 0.6em;
+  }
+
+  .cta-link:hover {
+    color: var(--muted);
   }
 
   /* Smaller and quieter than the headline: it qualifies the work, it does not
