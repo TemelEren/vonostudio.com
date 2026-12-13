@@ -43,14 +43,18 @@ export const GET: APIRoute = ({ site }) => {
     { tr: localePath('tr', PRIVACY_PATH.tr), en: localePath('en', PRIVACY_PATH.en), priority: '0.2', images: [] },
   ];
 
+  /* WARNING: THE SAME LANGUAGE CODES AS THE PAGE HEAD (Base.astro). The sitemap
+     said tr-TR / en-US while every page said tr / en - two answers to "which
+     page is for whom". Language only, no region: the English pages are written
+     for every English reader, not for the United States. */
   const entries = pages.flatMap(({ tr, en, priority, images }) =>
     [tr, en].map(
       (loc) => `  <url>
     <loc>${abs(loc)}</loc>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
-    <xhtml:link rel="alternate" hreflang="tr-TR" href="${abs(tr)}"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="${abs(en)}"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="${abs(tr)}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${abs(en)}"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${abs(tr)}"/>${images
       .map((src) => `\n    <image:image><image:loc>${abs(src)}</image:loc></image:image>`)
       .join('')}
