@@ -18,6 +18,17 @@ export interface Settings {
     addressCountry: string;
     priceRange: string;
     areaServed: Localized;
+    /* ---- Optional (2026-12-13). Absent on every database written before; an
+       absent or malformed value prints NOTHING - no invented hours, no guessed
+       coordinates. Read through db/seoExtras.ts, never directly. ---- */
+    /** One visible line under the home page heading, per language. */
+    tagline?: Localized;
+    /** The office's map pin, WGS84 decimal degrees. */
+    geo?: { latitude: number; longitude: number };
+    /** schema.org openingHours strings, e.g. "Mo-Fr 09:00-18:00". */
+    openingHours?: string[];
+    /** Founders as the knowledge panel should list them. */
+    founders?: { name: string; jobTitle?: Localized }[];
   };
   social: { name: string; link: string }[];
   stats: { value: string; label: Localized }[];

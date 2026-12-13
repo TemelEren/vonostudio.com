@@ -1,28 +1,66 @@
 // Structured data (schema.org JSON-LD) for Google's rich results and the
 // knowledge panel. Everything here reads from /content/settings.json — see
 // CONTENT-GUIDE.md.
-import { loadSettings } from '../db';
+import { loadServices, loadSettings } from '../db';
+import { directionsUrl, e164, founders, geo, openingHours } from '../db/seoExtras';
 import type { Locale } from '../i18n/locale';
 
 export const ORG_ID = '#organization';
 export const SITE_ID = '#website';
 
 const abs = (site: URL, path: string) => new URL(path, site).href;
+const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
 
-/** The studio itself — referenced by every other node via @id. */
+/** The studio itself — referenced by every other node via @id.
+ *
+ * WARNING: THE TYPE WAS `ArchitecturalService`, WHICH SCHEMA.ORG DOES NOT HAVE
+ * (https://schema.org/ArchitecturalService answers 404, checked 2026-12-13), so
+ * validators read the node as an unknown type. LocalBusiness is the type that
+ * carries the office's address, map, coordinates and opening hours; Organization
+ * keeps the logo, founders and social profiles.
+ *
+ * Every property below is either copied from the panel's settings or derived
+ * from them (the E.164 phone, the directions URL, the services). The optional
+ * ones (geo, opening hours, founders - db/seoExtras.ts) are left out while the
+ * editor has not written them; an undefined value drops out of the JSON. */
 export function organizationSchema(site: URL, locale: Locale) {
   const settings = loadSettings();
+  const phone = e164(settings.phone);
+  const email = clean(settings.email);
+  const pin = geo(settings);
+  const hours = openingHours(settings);
+  const people = founders(settings, locale);
+  const services = loadServices()
+    .map((s) => ({ name: clean(s.title?.[locale]), description: clean(s.description?.[locale]) }))
+    .filter((s) => s.name);
   return {
-    '@type': ['Organization', 'ArchitecturalService'],
+    '@type': ['Organization', 'LocalBusiness'],
     '@id': abs(site, ORG_ID),
     name: settings.siteName,
     legalName: settings.legalName,
     url: abs(site, locale === 'tr' ? '/' : '/en/'),
     logo: abs(site, '/favicon.svg'),
     image: abs(site, settings.seo.ogImage),
-    email: settings.email,
-    telephone: settings.phone,
+    email: email || undefined,
+    /* A number not written in international form is printed as written: the
+       tag still reads correctly, it just is not E.164. */
+    telephone: phone || clean(settings.phone) || undefined,
+    contactPoint:
+      phone || email
+        ? [
+            {
+              '@type': 'ContactPoint',
+              contactType: 'sales',
+              telephone: phone || undefined,
+              email: email || undefined,
+              availableLanguage: ['tr', 'en'],
+            },
+          ]
+        : undefined,
     foundingDate: settings.founded,
+    founder: people.length
+      ? people.map((p) => ({ '@type': 'Person', name: p.name, jobTitle: p.jobTitle || undefined }))
+      : undefined,
     priceRange: settings.seo.priceRange,
     areaServed: settings.seo.areaServed[locale],
     address: {
@@ -33,6 +71,18 @@ export function organizationSchema(site: URL, locale: Locale) {
       postalCode: settings.seo.postalCode,
       addressCountry: settings.seo.addressCountry,
     },
+    hasMap: directionsUrl(settings.address[locale]) || undefined,
+    geo: pin ? { '@type': 'GeoCoordinates', latitude: pin.latitude, longitude: pin.longitude } : undefined,
+    openingHours: hours.length ? hours : undefined,
+    /* What the studio does, in the words of the services section - the same
+       list the visitor reads, not a second keyword list. */
+    knowsAbout: services.length ? services.map((s) => s.name) : undefined,
+    makesOffer: services.length
+      ? services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.name, description: s.description || undefined },
+        }))
+      : undefined,
     sameAs: settings.social.map((s) => s.link),
   };
 }

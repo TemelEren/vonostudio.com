@@ -1,6 +1,7 @@
 ---
 import { useTranslations, localePath, type Locale } from '../i18n/ui';
 import { loadInstagram, loadSettings } from '../db';
+import { directionsUrl } from '../db/seoExtras';
 import { paragraphs } from '../i18n/plainText';
 import { POLICY_PATH } from '../consent/cookies';
 
@@ -90,10 +91,9 @@ const waHref = waRakam
   : '';
 
 /* Documented, cross-platform and keyless: the maps URL scheme opens the native
-   app on a phone and the web map on a desktop. */
-const yolHref = address
-  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
-  : '';
+   app on a phone and the web map on a desktop. One builder for this link and the
+   JSON-LD `hasMap` (db/seoExtras.ts), so the two never point at different places. */
+const yolHref = directionsUrl(address);
 /* One label for both places that open directions: the line under the address
    and the pin on the map. */
 const yolEtiket = metin('contact.directions', 'Yol tarifi', 'Directions');
