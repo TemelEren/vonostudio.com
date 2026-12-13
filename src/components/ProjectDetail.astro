@@ -215,7 +215,7 @@ const seoKeywords = String(project.seoKeywords?.[locale] ?? '').replace(/\s+/g, 
         cannot reposition. It still follows the page's language, because a
         screen reader is the only thing that reads it. */}
     {media.length > 0 && (
-      <div class="full" id="full" role="dialog" aria-modal="true" hidden>
+      <div class="full" id="full" role="dialog" aria-modal="true" aria-label={title} hidden>
         <img id="full-img" alt={title} decoding="async" />
         {/* One player for every film, like one <img> for every picture. It is
             NOT muted: opening a film is the deliberate act that asks for sound.
