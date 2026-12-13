@@ -1,7 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import { useTranslations, localePath, type Locale, type UIKey } from '../i18n/ui';
-import { loadSectionOrder, SECTION_ANCHOR, type SectionKey } from '../db';
+import { loadSectionOrder, loadSettings, SECTION_ANCHOR, type SectionKey } from '../db';
+import { tagline } from '../db/seoExtras';
 
 interface Props {
   locale: Locale;
@@ -22,7 +23,9 @@ const langLabel = locale.toUpperCase();
    it - a text alternative for an image, not hidden keyword text (§5.218). */
 const norm = (p: string) => p.replace(/\/+$/, '') || '/';
 const isHome = norm(Astro.url.pathname) === norm(localePath(locale, '/'));
-const BrandTag = isHome ? 'h1' : 'div';
+/* The positioning line takes the <h1> when the editor has written one
+   (Tagline.astro asks the same function); without it the mark keeps it. */
+const BrandTag = isHome && !tagline(loadSettings(), locale) ? 'h1' : 'div';
 const brandName = 'Vono Studio';
 
 /* WARNING: THE MENU FOLLOWS THE PAGE, NOT A SECOND LIST. The editor can restack

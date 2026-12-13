@@ -1,0 +1,65 @@
+---
+/* ================= THE HOME PAGE'S ONE-LINE POSITIONING =================
+   What the office does, in one visible sentence, as the page's <h1>
+   ("Restoran, konut ve ofis tasarımı — fotogerçekçi 3D görselleştirme ve
+   uygulanabilir çizimler · İstanbul"). It comes from the optional
+   `settings.seo.tagline` (db/seoExtras.ts).
+
+   WARNING: NO TEXT, NO LINE - AND THE LOGO KEEPS THE <h1>. Every database that
+   predates the field has no tagline, and then this prints nothing at all; the
+   nav's mark stays the home page's heading exactly as before (Nav.astro asks
+   the same function, so the page never has two h1s or none).
+
+   WARNING: NO FALLBACK TO THE OTHER LANGUAGE. A Turkish sentence on the English
+   page is the leak this site already suffers from elsewhere; an English page
+   without its tagline simply keeps the logo heading.
+
+   It sits above the sections, whatever order the editor stacks them in, so
+   it takes over the gap under the bar and the first section's own top padding
+   shrinks to the in-between size (the rule below, same value as about ->
+   contact). The jump offset follows by itself: scroll-margin-top is computed
+   from --pt (global.css). */
+import type { Locale } from '../i18n/ui';
+import { loadSettings } from '../db';
+import { tagline } from '../db/seoExtras';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const line = tagline(loadSettings(), locale);
+---
+
+{line && (
+  <header class="tagline container">
+    <h1>{line}</h1>
+  </header>
+)}
+
+<style>
+  .tagline {
+    padding-top: calc(var(--nav-h) + clamp(1.5rem, 3.5vw, 3rem));
+  }
+
+  /* A sentence, not a section label: body face, the page's muted ink, written
+     case (the theme's capitals are for headings that name a section, and a
+     whole sentence in capitals reads as shouting). The size is the project
+     page's facts line, the nearest thing the site has to a lead. */
+  .tagline h1 {
+    font-family: var(--font-body);
+    font-size: var(--t-hero-meta);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  /* header.tagline, not .tagline: one element more than global.css's
+     `main > section.section:first-of-type`, so this wins whatever order the two
+     stylesheets end up in. */
+  :global(main > header.tagline + section.section) {
+    --pt: clamp(1.5rem, 3vw, 2.75rem);
+  }
+</style>
