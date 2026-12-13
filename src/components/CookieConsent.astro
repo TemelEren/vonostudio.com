@@ -128,7 +128,11 @@ const necessaryNote = tr
 
 <section class="cerez" id="cerez-onay" hidden aria-labelledby="cerez-onay-baslik" data-consent-banner
   data-offered={tracking ? offered : undefined} data-trackers={tracking ? trackers.map((x) => x.key).join(',') : undefined}>
-  <h2 class="gizli" id="cerez-onay-baslik">{policyTitle}</h2>
+  {/* The region's name for screen readers, NOT A HEADING (2026-12-13): as an
+      <h2> it put "Çerez Politikası" into every page's outline - on a project
+      page it was the only h2 a crawler found. aria-labelledby names the region
+      just the same from a plain element. */}
+  <p class="gizli" id="cerez-onay-baslik">{policyTitle}</p>
   <div class="container ic">
     {
       tracking ? (
