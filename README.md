@@ -175,6 +175,29 @@ Kontrol:
 2. [Google Search Console](https://search.google.com/search-console)'da
    `https://vonostudio.com/sitemap.xml` site haritasının gönderildiğini doğrula.
 
+## Simgeler
+
+Sekme, ana ekran ve arama sonucu simgeleri `public/` klasöründedir (görsellerin
+geri kalanı veritabanından gelir, bkz. aşağıdaki tablo):
+
+| Dosya | Ne |
+|---|---|
+| `favicon.ico` | 16/32/48 px, eski tarayıcılar ve arama sonuçları |
+| `apple-touch-icon.png` | 180 px, iPhone ana ekranı |
+| `icon-192.png`, `icon-512.png` | manifest simgeleri (`/site.webmanifest`); 512'lik aynı zamanda JSON-LD `logo` |
+| `icon-maskable-512.png` | Android'in kırptığı simge — monogram güvenli dairenin içinde |
+
+Hepsi panelde duran yığılmış **VO / NO** işaretinden (`/favicon.svg`) **yeniden
+çizilmeden**, Chrome'un kendi SVG çizimiyle, beyaz zemin üstüne siyah üretilir:
+
+```bash
+curl -o /tmp/favicon.svg https://vonostudio.com/favicon.svg
+node scripts/make-icons.mjs /tmp/favicon.svg     # public/ içine yazar
+```
+
+⚠ **İki kaynak:** `/favicon.svg` panelden değişir, PNG'ler depodadır. İşaret
+panelde değişirse betik yeniden çalıştırılıp `public/` commit edilmeli.
+
 ## Klasörler
 
 | Yol | İçerik |
@@ -183,6 +206,7 @@ Kontrol:
 | `src/middleware.ts` | İstek başına bağlantı; görselleri veritabanından sunar |
 | `src/components/`, `src/layouts/` | Arayüz |
 | `src/seo/` | Site haritası, JSON-LD yapısal veri, indeksleme kuralı |
+| `public/` | Yalnız simgeler (yukarıda); başka görsel buraya konmaz |
 | `seed/` | `content.db`'yi ilk kez doldurmak için başlangıç verisi |
 | `docker-compose/` | Sunucuda çalıştırmak için Dockerfile + compose dosyası |
 | `scripts/seed.mjs` | Şemayı kuran ve seed'i içe aktaran betik |

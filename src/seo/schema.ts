@@ -39,7 +39,10 @@ export function organizationSchema(site: URL, locale: Locale) {
     name: settings.siteName,
     legalName: settings.legalName,
     url: abs(site, locale === 'tr' ? '/' : '/en/'),
-    logo: abs(site, '/favicon.svg'),
+    /* The 512 px PNG of the same mark (public/icon-512.png, README "Simgeler"),
+       not the SVG: Google's logo guideline asks for a raster picture of at least
+       112 px. The size is the file's own - it is generated at 512 x 512. */
+    logo: { '@type': 'ImageObject', url: abs(site, '/icon-512.png'), width: 512, height: 512 },
     image: abs(site, settings.seo.ogImage),
     email: email || undefined,
     /* A number not written in international form is printed as written: the

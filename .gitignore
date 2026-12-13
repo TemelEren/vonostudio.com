@@ -12,3 +12,4 @@ content.db-shm
 docker-compose/.env
 docker-compose/data/*
 !docker-compose/data/.gitkeep
+.icons-work/

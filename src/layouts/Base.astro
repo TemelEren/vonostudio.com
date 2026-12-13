@@ -154,7 +154,13 @@ const keywords = (() => {
     <link rel="alternate" hreflang={altLocale} href={altHref} />
     <link rel="alternate" hreflang="x-default" href={defaultHref} />
 
+    {/* SVG first for browsers that draw it (it follows dark mode); the ICO for
+        the rest and for search results; the PNGs for home screens. All from the
+        same stacked VO / NO mark - README "Simgeler". */}
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
     <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
