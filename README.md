@@ -198,6 +198,34 @@ node scripts/make-icons.mjs /tmp/favicon.svg     # public/ içine yazar
 ⚠ **İki kaynak:** `/favicon.svg` panelden değişir, PNG'ler depodadır. İşaret
 panelde değişirse betik yeniden çalıştırılıp `public/` commit edilmeli.
 
+## Ölçüm olayları
+
+GA4 ya da GTM kimliği panelden girilir (Site Ayarları → Analitik ve İzleme
+Kodları, ERP §5.496); etiket ancak ziyaretçi çerez şeridinde **İstatistik**'e
+izin verince başlar. [`src/components/Measure.astro`](src/components/Measure.astro)
+şu olayları **yalnız o başlamış etikete** gönderir (izin yok, ret, önizleme ya
+da kimlik yoksa hiçbir şey gitmez; ikinci bir etiket ve kalıcı kayıt yoktur):
+
+| Olay | Ne zaman | Parametre |
+|---|---|---|
+| `click_phone` · `click_whatsapp` · `click_email` · `click_map` | `tel:` · wa.me · `mailto:` · Google Maps bağlantısı | `link_location` (bölüm kimliği, `nav`, `footer`, `project_end`) |
+| `click_social` | sosyal profil bağlantısı | `platform`, `link_location` |
+| `brief_cta_click` | iletişim bölümüne giden bağlantı (menü, proje sonu) | `cta_location` |
+| `language_switch` | TR/EN düğmesi | `language` (geçilen dil) |
+| `project_view` | proje sayfası (izin o sayfada verilse de) | `project_slug` |
+
+Parametrelere telefon, adres ya da e-posta metni yazılmaz. Form olmadığı için
+`brief_submit` yoktur. GA4 raporlarında parametreleri görmek için
+*Yönetici → Özel tanımlar*'da olay kapsamlı özel boyut olarak tanımlayın.
+
+**Kaynak satırı:** sayfa `utm_source/medium/campaign` ile açıldıysa WhatsApp ve
+e-posta metnine "Kaynak: instagram / bio" eklenir — yalnız o sayfanın adresinden
+okunur, hiçbir şey saklanmaz.
+
+**Konumlandırma satırı:** `settings.seo.tagline` (`{tr, en}`, isteğe bağlı)
+doluysa ana sayfanın görünür `<h1>`'idir; boşken hiçbir şey basılmaz ve logo
+`<h1>` kalır ([`src/components/Tagline.astro`](src/components/Tagline.astro)).
+
 ## Klasörler
 
 | Yol | İçerik |
