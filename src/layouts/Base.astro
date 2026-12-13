@@ -24,6 +24,7 @@ import TrackingTags from '../components/TrackingTags.astro';
 import { loadSettings, loadTheme, themeCss, loadTracking, activeTrackers } from '../db';
 import { withBase, useTranslations, type Locale } from '../i18n/ui';
 import { graph } from '../seo/schema';
+import { imageSize } from '../db/imageSize';
 import { isProductionSite } from '../seo/site';
 
 interface Props {
@@ -74,6 +75,11 @@ const canonical = new URL(Astro.url.pathname, site);
 const altLocale: Locale = locale === 'tr' ? 'en' : 'tr';
 const altHref = new URL(altUrl, site);
 const ogImage = new URL(image, site);
+/* Measured, never assumed (db/imageSize.ts): the size of the copy a link-preview
+   crawler is actually sent. A share image of the recommended 1200x630 then says
+   so in the tags; one that cannot be read gets no size tags at all. Only for a
+   picture this site serves - an absolute URL elsewhere is not ours to measure. */
+const ogSize = image.startsWith('/') ? imageSize(image) : undefined;
 // The Turkish pages are the default locale, so they double as x-default.
 const defaultHref = locale === 'tr' ? canonical : altHref;
 const jsonLd = graph(site, locale, schema);
@@ -159,6 +165,9 @@ const keywords = (() => {
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    {ogSize && <meta property="og:image:type" content={ogSize.mime} />}
+    {ogSize && <meta property="og:image:width" content={String(ogSize.width)} />}
+    {ogSize && <meta property="og:image:height" content={String(ogSize.height)} />}
     <meta property="og:image:alt" content={title} />
     <meta property="og:locale" content={locale === 'tr' ? 'tr_TR' : 'en_US'} />
     <meta property="og:locale:alternate" content={altLocale === 'tr' ? 'tr_TR' : 'en_US'} />
