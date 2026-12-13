@@ -330,14 +330,30 @@ const filterScript = [
 
     <div class="grid">
       {
-        projects.map((p) => (
+        projects.map((p, i) => (
           <a
             class="project"
             href={projectPath(locale, p.slug)}
             data-reveal
             data-cats={p.cats.join(' ')}
           >
-            <img src={p.cover} alt={p.name} loading="lazy" decoding="async" />
+            {/* WARNING: THE FIRST COVER IS THE PAGE'S LARGEST PAINT, AND IT WAS
+                LAZY (Lighthouse, live site, 2026-12-13: LCP = this image on
+                every mobile run, 1.4-2.8 s of it spent waiting for the lazy
+                loader to notice it). The first tile now loads at once and first
+                in line; every other tile stays lazy, so a phone still downloads
+                one cover up front, not the grid. width/height are the tile's
+                4:3 box (the CSS sizes the picture, object-fit crops it) - they
+                only give the browser the shape before the bytes arrive. */}
+            <img
+              src={p.cover}
+              alt={p.name}
+              width="1200"
+              height="900"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              decoding={i === 0 ? undefined : 'async'}
+            />
             <div class="cap">
               <h3>{p.name}</h3>
               {p.line && <span>{p.line}</span>}

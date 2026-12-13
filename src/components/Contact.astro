@@ -222,7 +222,7 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
         back. */}
     <div class="ust">
       <div data-reveal>
-        {epostaEtiket && <h4>{epostaEtiket}</h4>}
+        {epostaEtiket && <h3>{epostaEtiket}</h3>}
         <a class="big-mail" href={mailHref}>
           <span class="mail">{email}</span>
           <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -250,7 +250,7 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
         }
       </div>
       <div data-reveal>
-        {t('contact.phone.label') && <h4>{t('contact.phone.label')}</h4>}
+        {t('contact.phone.label') && <h3>{t('contact.phone.label')}</h3>}
         {/* The number is large like the mail but stays plain text: the two
             buttons carry the actions, so the visitor chooses call or WhatsApp
             rather than having the page decide what a tap on it means. */}
@@ -270,7 +270,7 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
 
     <div class="cols">
       <div data-reveal>
-        {t('contact.address.label') && <h4>{t('contact.address.label')}</h4>}
+        {t('contact.address.label') && <h3>{t('contact.address.label')}</h3>}
         {
           yolHref ? (
             <a class="adres" href={yolHref} target="_blank" rel="noopener noreferrer">
@@ -288,7 +288,7 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
         }
       </div>
       <div data-reveal>
-        {t('contact.social.label') && <h4>{t('contact.social.label')}</h4>}
+        {t('contact.social.label') && <h3>{t('contact.social.label')}</h3>}
         <ul class="sosyal">
           {
             socials.map((s) => (
@@ -355,7 +355,7 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
     insta.length > 0 && (
       <div class="insta" data-reveal>
         <div class="container insta-bas">
-          {instaEtiket && <h4>{instaEtiket}</h4>}
+          {instaEtiket && <h3>{instaEtiket}</h3>}
           {instaHesap && (
             <a class="insta-hesap" href={instaHesap.href} target="_blank" rel="noopener noreferrer">
               {instaHesap.ad}
@@ -435,9 +435,12 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
      mail address were 12.8px and the column headings 12px - close enough that
      nobody would call it a hierarchy, far enough that the eye reads it as a
      wobble. They say the same kind of thing, so they are one token now
-     (styles/global.css). */
-  .ust h4,
-  .cols h4 {
+     (styles/global.css).
+     h3, not h4 (2026-12-13): they sit directly under the section's h2, and the
+     skipped level was the one accessibility failure Lighthouse reported on the
+     home page. The reset in global.css and this rule draw both alike. */
+  .ust h3,
+  .cols h3 {
     font-family: var(--font-display);
     font-size: var(--t-label);
     font-weight: 500;
@@ -799,7 +802,7 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
   /* The heading is written as the editor typed it ("INSTAGRAM Film",
      2026-09-13). WARNING: global.css uppercases every h1-h4 (§5.217), so the
      rule must say "none" explicitly - leaving it out still printed "FİLM". */
-  .insta-bas h4 {
+  .insta-bas h3 {
     font-family: var(--font-display);
     font-size: var(--t-label);
     font-weight: 500;
