@@ -956,6 +956,44 @@ const politikaHref = localePath(locale, POLICY_PATH[locale]);
 </style>
 
 <script>
+  /* ---- WHERE THE VISITOR CAME FROM (2026-12-13) ----
+     A link shared with campaign tags (?utm_source=instagram&utm_medium=bio)
+     adds one line - "Kaynak: instagram / bio" - to the text the WhatsApp and
+     mail shortcuts open with, so the office sees where an enquiry started
+     without asking. The visitor sees the line before sending and can delete it.
+
+     WARNING: READ FROM THIS PAGE'S ADDRESS, NOTHING IS STORED. Keeping the tags
+     for a later page would mean device storage, which needs the statistics
+     consent and a row in the cookie policy; reading the address the visitor is
+     on needs neither. A visitor who lands on a project and walks to the
+     contact section therefore arrives without the line - that is the price.
+
+     WARNING: encodeURIComponent, NOT URLSearchParams. URLSearchParams writes a
+     space as "+", and mail programs show a mailto body's "+" literally. */
+  const etiket = ['utm_source', 'utm_medium', 'utm_campaign']
+    .map((k) => (new URLSearchParams(location.search).get(k) ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60))
+    .filter(Boolean)
+    .join(' / ');
+
+  if (etiket) {
+    const satir = (document.documentElement.lang.startsWith('tr') ? 'Kaynak: ' : 'Source: ') + etiket;
+    const ekle = (a: HTMLAnchorElement | null, param: string) => {
+      if (!a) return;
+      const [kok, sorgu = ''] = a.getAttribute('href')!.split(/\?(.*)/s);
+      const parcalar = sorgu ? sorgu.split('&') : [];
+      const i = parcalar.findIndex((x) => x.startsWith(param + '='));
+      const eski = i >= 0 ? decodeURIComponent(parcalar[i].slice(param.length + 1)) : '';
+      const yeni = param + '=' + encodeURIComponent(eski ? eski + '\n\n' + satir : satir);
+      if (i >= 0) parcalar[i] = yeni;
+      else parcalar.push(yeni);
+      a.setAttribute('href', kok + '?' + parcalar.join('&'));
+    };
+    ekle(document.querySelector<HTMLAnchorElement>('#iletisim .big-mail'), 'body');
+    ekle(document.querySelector<HTMLAnchorElement>('#iletisim a.dugme[href^="https://wa.me/"]'), 'text');
+  }
+</script>
+
+<script>
   /* The pin is anchored to the middle of the frame, so it is only honest while
      the map is where we left it. Panning happens in another origin and never
      reaches this document - the one thing we can see is the frame taking focus,
