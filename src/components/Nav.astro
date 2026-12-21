@@ -629,8 +629,10 @@ const rightLinks = links.slice(half);
   }
 
   // Playful nav logo: glyphs follow the cursor at different depths and
-  // bounce elastically on hover. Movement values are in viewBox units
-  // (the logo is 1506 units wide, so ~24 units ≈ 1 rendered pixel).
+  // bounce elastically on hover. Movement values are in viewBox units.
+  // The stacked mark (2026-12-21) draws each glyph 544 units wide where the
+  // old wordmark's were 353, so 140 / 92 move a letter by the same share of
+  // its own size that 90 / 60 did (~12% across, ~8% down).
   const brand = nav.querySelector<HTMLAnchorElement>('.nav-brand');
   const letters = brand ? [...brand.querySelectorAll<SVGGElement>('.logo-letter')] : [];
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -645,8 +647,8 @@ const rightLinks = links.slice(half);
       const nx = (e.clientX - r.left) / r.width - 0.5;
       const ny = (e.clientY - r.top) / r.height - 0.5;
       letters.forEach((_, i) => {
-        xTo[i](nx * 90 * depths[i]);
-        yTo[i](ny * 60 * depths[i]);
+        xTo[i](nx * 140 * depths[i]);
+        yTo[i](ny * 92 * depths[i]);
       });
     });
 
