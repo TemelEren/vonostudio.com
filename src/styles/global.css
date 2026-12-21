@@ -307,10 +307,13 @@ button {
   transform: none;
 }
 
+/* stroke-width is in the mark's viewBox units (1127.5 wide). 11 units at the
+   intro's 330px is ~3.2px, the same line the old wordmark drew with 7 of its
+   1506 units at 680px. Change it together with .intro-logo's width. */
 .js .intro-logo path {
   fill-opacity: 0;
   stroke: currentColor;
-  stroke-width: 7;
+  stroke-width: 11;
   stroke-opacity: 0;
 }
 
@@ -336,7 +339,7 @@ button {
      more link.
 
      The reference's mark is 80px tall in a ~134px header, i.e. 60% of the bar
-     and 5.7x its own menu text. Ours is a HORIZONTAL wordmark: at 60% of our
+     and 5.7x its own menu text. Ours was then a HORIZONTAL wordmark: at 60% of our
      88px bar it would be ~53px tall and ~203px wide, which stops being a
      signature and becomes a banner. The comparable measure for two marks of
      different shape is AREA - theirs is 38x80 = 3040px².
@@ -346,7 +349,13 @@ button {
      their area, 2.7x the 14px menu, and 44% of the 88px bar against their
      60%. THE CEILING IS HALF THE BAR (64px at --nav-h: 8rem) - a mark
      taller than that has nowhere to breathe and the bar starts to look like
-     a masthead. Re-measure the pair together if either changes. */
+     a masthead. Re-measure the pair together if either changes.
+
+     Since 2026-12-21 the mark is the stacked "vo / no" (Logo.astro): nearly
+     square, so the same 2.4rem is ~37x38px and each letter ~18px - still
+     1.3x the menu text, but a third of the old wordmark's area. The height
+     stays a theme value (panel: Görünüm -> Logo yüksekliği); raise it there,
+     up to half the bar, rather than here. */
   height: var(--logo-h); /* 2.4rem = 38px: under half of the 80px bar */
   width: auto;
   transition: opacity 0.15s ease;
@@ -359,14 +368,18 @@ button {
   will-change: transform;
 }
 
+/* The stacked mark is as tall as it is wide, so the width is also capped by the
+   screen's height (a phone held sideways). 330px keeps each letter ~160px, the
+   letter size the old 680px wordmark drew at. */
 .intro-logo {
-  width: min(70vw, 680px);
+  width: min(46vw, 40vh, 330px);
   height: auto;
   color: var(--ink);
+  overflow: visible;
 }
 
 /* While the intro plays: lock scrolling and keep the nav logo hidden
-   until the flying wordmark lands on it. */
+   until the flying mark lands on it. */
 .intro-lock {
   overflow: hidden;
 }

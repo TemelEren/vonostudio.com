@@ -102,7 +102,7 @@ export const FILTER_ANIMS: Record<string, { label: string }> = {
 export const FILTER_MS = { min: 120, max: 1200, default: 420 };
 
 /**
- * How long the opening logo animation takes, end to end (ms): the wordmark
+ * How long the opening logo animation takes, end to end (ms): the vo / no mark
  * draws itself, fills in, then flies into the menu bar while the white cover
  * fades away.
  *

@@ -195,6 +195,10 @@ curl -o /tmp/favicon.svg https://vonostudio.com/favicon.svg
 node scripts/make-icons.mjs /tmp/favicon.svg     # public/ içine yazar
 ```
 
+Menüdeki logo ve açılış animasyonu ise `src/components/Logo.astro`'dadır
+(2026-12-21'den beri yığılmış **vo / no**, markanın .ai dosyasının vektörleri);
+harfler ayrı `<path>`'lerdir çünkü açılış onları tek tek çizer.
+
 ⚠ **İki kaynak:** `/favicon.svg` panelden değişir, PNG'ler depodadır. İşaret
 panelde değişirse betik yeniden çalıştırılıp `public/` commit edilmeli.
 
